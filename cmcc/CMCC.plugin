@@ -1,0 +1,24 @@
+#!name = 中国移动签到·灵犀
+#!desc = 每日签到、领取累计奖励、激活灵犀卡券
+#!icon = https://raw.githubusercontent.com/tkdy2021/rules/ad/cmcc/icon.png
+#!tag = 签到, 工具
+#!date = 2026-12-26
+#!version = 1.4.0
+
+[Argument]
+cron = input,"5 0 * * *",tag=定时签到时间,desc=默认每天 00:05，使用设备当地时间
+enable_cron = switch,true,tag=定时签到
+auto_activate = switch,true,tag=灵犀自动激活,desc=核对当天奖励后领取流量券或话费券，不自动兑换
+enable_capture = switch,false,tag=更新登录凭证,desc=沿用现有凭证，需要重新登录时开启，获取成功后可关闭
+
+[Script]
+http-request ^https:\/\/wx\.10086\.cn\/qwhdhub\/api\/mark\/ script-path=https://raw.githubusercontent.com/tkdy2021/rules/ad/cmcc/cmcc.js, requires-body=false, timeout=20, enable={enable_capture}, img-url=https://raw.githubusercontent.com/tkdy2021/rules/ad/cmcc/icon.png, tag=灵犀签到·活动请求
+http-response ^https:\/\/wx\.10086\.cn\/qwhdhub\/qwhdmark\/ script-path=https://raw.githubusercontent.com/tkdy2021/rules/ad/cmcc/cmcc.js, requires-body=false, timeout=20, enable={enable_capture}, img-url=https://raw.githubusercontent.com/tkdy2021/rules/ad/cmcc/icon.png, tag=灵犀签到·活动响应
+http-request ^https:\/\/wx\.10086\.cn\/qwhdsso\/appTokenLogin script-path=https://raw.githubusercontent.com/tkdy2021/rules/ad/cmcc/cmcc.js, requires-body=true, timeout=20, enable={enable_capture}, img-url=https://raw.githubusercontent.com/tkdy2021/rules/ad/cmcc/icon.png, tag=灵犀签到·登录请求
+http-response ^https:\/\/wx\.10086\.cn\/qwhdsso\/appTokenLogin script-path=https://raw.githubusercontent.com/tkdy2021/rules/ad/cmcc/cmcc.js, requires-body=true, timeout=20, enable={enable_capture}, img-url=https://raw.githubusercontent.com/tkdy2021/rules/ad/cmcc/icon.png, tag=灵犀签到·登录响应
+http-request ^https:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/LN\/.+\/autoLogin script-path=https://raw.githubusercontent.com/tkdy2021/rules/ad/cmcc/cmcc.js, requires-body=true, timeout=20, enable={enable_capture}, img-url=https://raw.githubusercontent.com/tkdy2021/rules/ad/cmcc/icon.png, tag=灵犀签到·自动登录请求
+http-response ^https:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/LN\/.+\/autoLogin script-path=https://raw.githubusercontent.com/tkdy2021/rules/ad/cmcc/cmcc.js, requires-body=true, timeout=20, enable={enable_capture}, img-url=https://raw.githubusercontent.com/tkdy2021/rules/ad/cmcc/icon.png, tag=灵犀签到·自动登录响应
+cron ${cron} then script("https://raw.githubusercontent.com/tkdy2021/rules/ad/cmcc/cmcc.js", {${auto_activate}}) with timeout=90, enable=${enable_cron}, tag="中国移动签到·灵犀", img_url="https://raw.githubusercontent.com/tkdy2021/rules/ad/cmcc/icon.png"
+
+[MITM]
+hostname = wx.10086.cn, client.app.coc.10086.cn
